@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Línea del Tiempo – Instituciones Internacionales</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --dark: #0D0D0D;
+    --card-bg: #141414;
+    --line: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #888;
+    --accent: #C9A84C;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 80px 20px 60px;
+    background: radial-gradient(ellipse at top, #1a1500 0%, #0D0D0D 70%);
+    border-bottom: 1px solid #1f1a00;
+    position: relative;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .header-label {
+    font-size: 11px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 64px);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* TIMELINE */
+  .timeline-wrapper {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 80px 20px;
+    position: relative;
+  }
+
+  /* vertical line */
+  .timeline-wrapper::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--gold) 10%, var(--gold) 90%, transparent);
+    transform: translateX(-50%);
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 70px;
+    position: relative;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .item.visible { opacity: 1; transform: translateY(0); }
+
+  .item:nth-child(odd) { flex-direction: row; }
+  .item:nth-child(even) { flex-direction: row-reverse; }
+
+  /* year bubble in center */
+  .year-bubble {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72px;
+    height: 72px;
+    background: var(--dark);
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    z-index: 2;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(201,168,76,0.2);
+  }
+
+  /* card */
+  .card {
+    width: calc(50% - 60px);
+    background: var(--card-bg);
+    border: 1px solid #222;
+    border-radius: 16px;
+    padding: 24px;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    box-shadow: 0 12px 40px rgba(201,168,76,0.15);
+  }
+
+  .item:nth-child(odd) .card { margin-right: auto; }
+  .item:nth-child(even) .card { margin-left: auto; }
+
+  .card-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .logo-wrap {
+    width: 64px;
+    height: 64px;
+    background: #fff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 6px;
+  }
+  .logo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .card-full {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .card:hover .card-link { border-color: var(--gold); }
+  .card-link svg { width: 12px; height: 12px; }
+
+  /* connector line card to center */
+  .connector {
+    position: absolute;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #333);
+    width: calc(50% - 96px);
+    transform: translateY(-50%);
+  }
+  .item:nth-child(odd) .connector { right: calc(50% + 36px); background: linear-gradient(90deg, transparent, #333); }
+  .item:nth-child(even) .connector { left: calc(50% + 36px); background: linear-gradient(90deg, #333, transparent); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    border-top: 1px solid #1a1a1a;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 700px) {
+    .timeline-wrapper::before { left: 30px; }
+    .item, .item:nth-child(even) { flex-direction: column; align-items: flex-start; padding-left: 70px; }
+    .year-bubble { left: 30px; top: 0; transform: none; }
+    .card { width: 100%; }
+    .connector { display: none; }
+    .item:nth-child(odd) .card, .item:nth-child(even) .card { margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Historia & Comercio Internacional</div>
+  <h1>Instituciones Internacionales</h1>
+  <p>Una cronología de los organismos multilaterales que rigen la economía y el comercio mundial.</p>
+</header>
+
+<div class="timeline-wrapper">
+     <!-- FMI 1945 -->
+  <div class="item">
+    <div class="year-bubble">1944</div>
+    <div class="connector"></div>
+    <a class="card" href="https://www.imf.org" target="_blank">
+      <div class="card-inner">
+        <div class="logo-wrap">
+          <img src="/FMI.webp" alt="FMI">
+        </div>
+        <div>
+          <div class="card-title">FMI</div>
+          <div class="card-full">Fondo Monetario Internacional</div>
+        </div>
+      </div>
+      <div class="card-desc">Promueve la estabilidad financiera mundial, facilita el comercio internacional y apoya el crecimiento económico de sus 190 países miembros.</div>
+      <span class="card-link">www.imf.org <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></span>
+    </a>
+  </div>
+
+  <!-- BANCO MUNDIAL 1945 -->
+  <div class="item">
+    <a class="card" href="https://www.worldbank.org" target="_blank">
+      <div class="card-inner">
+        <div class="logo-wrap">
+          <img src="/Bancomundial.jpg" alt="Banco Mundial">
+        </div>
+        <div>
+          <div class="card-title">Banco Mundial</div>
+          <div class="card-full">World Bank Group</div>
+        </div>
+      </div>
+      <div class="card-desc">Institución financiera internacional que otorga préstamos y asistencia a países en desarrollo para reducir la pobreza y fomentar el desarrollo sostenible.</div>
+      <span class="card-link">www.worldbank.org <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></span>
+    </a>
+    <div class="connector"></div>
+    <div class="year-bubble">1944</div>
+  </div>
+  <!-- ONU 1945 -->
+  <div class="item">
+    <a class="card" href="https://www.un.org" target="_blank">
+      <div class="card-inner">
+        <div class="logo-wrap">
+          <img src="/ONU.png" alt="ONU">
+        </div>
+        <div>
+          <div class="card-title">ONU</div>
+          <div class="card-full">Organización de las Naciones Unidas</div>
+        </div>
+      </div>
+      <div class="card-desc">Fundada tras la Segunda Guerra Mundial para mantener la paz, la seguridad internacional y promover la cooperación entre naciones.</div>
+      <span class="card-link">www.un.org <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></span>
+    </a>
+    <div class="connector"></div>
+    <div class="year-bubble">1945</div>
+  </div>
+
+ 
+
+
+  <!-- CEPAL 1948 -->
+  <div class="item">
+    <div class="year-bubble">1948</div>
+    <div class="connector"></div>
+    <a class="card" href="https://www.cepal.org" target="_blank">
+      <div class="card-inner">
+        <div class="logo-wrap">
+          <img src="/CEPAL.png" alt="CEPAL">
+        </div>
+        <div>
+          <div class="card-title">CEPAL</div>
+          <div class="card-full">Comisión Económica para América Latina y el Caribe</div>
+        </div>
+      </div>
+      <div class="card-desc">Organismo regional de la ONU dedicado al desarrollo económico y social de América Latina y el Caribe, promoviendo la integración regional.</div>
+      <span class="card-link">www.cepal.org <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></span>
+    </a>
+  </div>
+<div class="item">
+    <div class="year-bubble">1964</div>
+    <div class="connector"></div>
+    <a class="card" href="https://unctad.org" target="_blank">
+      <div class="card-inner">
+        <div class="logo-wrap">
+          <img src="/UNCTAD.jpg" alt="UNCTAD">
+        </div>
+        <div>
+          <div class="card-title">UNCTAD</div>
+          <div class="card-full">Conferencia de la ONU sobre Comercio y Desarrollo</div>
+        </div>
+      </div>
+      <div class="card-desc">Foro intergubernamental que impulsa el comercio y el desarrollo de los países en vías de desarrollo, analizando el impacto del comercio en la economía global.</div>
+      <span class="card-link">unctad.org <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></span>
+    </a>
+  </div>
+  <!-- CCI 1964 -->
+  <div class="item">
+    <a class="card" href="https://www.intracen.org" target="_blank">
+      <div class="card-inner">
+        <div class="logo-wrap">
+          <img src="/ICC.png" alt="CCI">
+        </div>
+        <div>
+          <div class="card-title">ICC</div>
+          <div class="card-full">Instituto de Derecho Mercantil Mundial </div>
+        </div>
+      </div>
+      <div class="card-desc">Agencia conjunta de la ONU y la OMC que apoya a las pequeñas y medianas empresas en países en desarrollo para competir en los mercados globales.</div>
+      <span class="card-link">www.intracen.org <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></span>
+    </a>
+    <div class="connector"></div>
+    <div class="year-bubble">1979</div>
+  </div>
+
+  <!-- UNCTAD 1964 -->
+  
+
+  <!-- OCDE 1961 -->
+  <div class="item">
+    <a class="card" href="https://www.oecd.org" target="_blank">
+      <div class="card-inner">
+        <div class="logo-wrap">
+          <img src="/OCDE.webp" alt="OCDE">
+        </div>
+        <div>
+          <div class="card-title">OCDE</div>
+          <div class="card-full">Organización para la Cooperación y el Desarrollo Económicos</div>
+        </div>
+      </div>
+      <div class="card-desc">Organización que agrupa 38 países comprometidos con la democracia y la economía de mercado, publicando análisis y estándares de política económica global.</div>
+      <span class="card-link">www.oecd.org <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></span>
+    </a>
+    <div class="connector"></div>
+    <div class="year-bubble">1961</div>
+  </div>
+
+  <!-- OMA 1952 -->
+  <div class="item">
+    <div class="year-bubble">1952</div>
+    <div class="connector"></div>
+    <a class="card" href="https://www.wcoomd.org" target="_blank">
+      <div class="card-inner">
+        <div class="logo-wrap">
+          <img src="/OMA.jpg" alt="OMA">
+        </div>
+        <div>
+          <div class="card-title">OMA</div>
+          <div class="card-full">Organización Mundial de Aduanas</div>
+        </div>
+      </div>
+      <div class="card-desc">Única organización intergubernamental enfocada exclusivamente en temas aduaneros, facilitando el comercio legítimo y combatiendo el fraude aduanero y el contrabando.</div>
+      <span class="card-link">www.wcoomd.org <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></span>
+    </a>
+  </div>
+
+  <!-- OMC 1995 -->
+  <div class="item">
+    <a class="card" href="https://www.wto.org" target="_blank">
+      <div class="card-inner">
+        <div class="logo-wrap">
+          <img src="/OMC.png" alt="OMC">
+        </div>
+        <div>
+          <div class="card-title">OMC</div>
+          <div class="card-full">Organización Mundial del Comercio</div>
+        </div>
+      </div>
+      <div class="card-desc">Principal organismo internacional que regula las normas del comercio entre naciones, velando por que las transacciones comerciales sean fluidas, previsibles y libres.</div>
+      <span class="card-link">www.wto.org <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></span>
+    </a>
+    <div class="connector"></div>
+    <div class="year-bubble">1995</div>
+  </div>
+
+</div>
+
+<footer>© 2026 · Instituciones Internacionales · Comercio y Economía Global</footer>
+
+<script>
+  const items = document.querySelectorAll('.item');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  items.forEach(i => observer.observe(i));
+</script>
+</body>
+</html>
